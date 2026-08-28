@@ -13,8 +13,15 @@ over raw CDP (Node's built-in `WebSocket` — zero dependencies):
 | `npm run verify:shortcut` | A **real `Ctrl+Shift+Y` keystroke** opens the panel, and pressing it again closes it |
 | `npm run verify:restart` | Tasks survive quitting and reopening the browser (two separate processes, one profile) |
 
-`MARGIN_BROWSER=<path>` targets Edge. `MARGIN_HEADED=1` shows the window (`verify:panel` is always
-headed — a side panel is UI).
+The browser is located by [find-browser.mjs](../../scripts/lib/find-browser.mjs), which checks the
+usual Chrome and Edge install paths on Windows, macOS and Linux. `MARGIN_BROWSER=<path>` overrides it;
+`MARGIN_HEADED=1` shows the window (`verify:panel` and `verify:shortcut` are always headed — they
+drive real desktop input).
+
+Everything else in each script is intentionally self-contained: the CDP `connect()` helper is
+duplicated rather than shared, so any one script can be read and run on its own. Only the
+browser-path lookup is shared, because a hardcoded path meant these checks ran on exactly one
+machine.
 
 ## Chrome behaviours you must work around
 

@@ -32,6 +32,16 @@ that isn't a parseable URL is rejected.
 A page that can't be linked (a `chrome://` tab, a PDF viewer) still becomes a task — just plain
 text, no anchor. Losing the link is fine; rendering a dangerous one is not.
 
+## Content Security Policy
+
+The manifest declares `script-src 'self'; object-src 'self'; base-uri 'none'` for extension pages.
+MV3 already enforces the first two by default — stating them makes the intent explicit and means a
+later manifest edit cannot quietly loosen them without someone deleting a line that says what it is.
+
+There is **no `eval`, no `new Function`, no `document.write`, no `insertAdjacentHTML`, and no network
+call of any kind** in the shipped extension. The single `innerHTML` assignment takes a module-level
+constant with no interpolation. Keep it that way.
+
 ## Permissions
 
 `sidePanel`, `storage`, `tabs`. Nothing else, and no host permissions.

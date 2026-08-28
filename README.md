@@ -40,6 +40,13 @@ Not on the Web Store — load it unpacked:
 Click the toolbar button — or press **`Ctrl+Shift+Y`** (`⌘+Shift+Y` on macOS) — to open and close
 the column.
 
+### If you ever package it
+
+Loading unpacked reads only what the manifest references, so the development files are inert. If you
+zip it for the Chrome Web Store, include **only** `manifest.json`, `background.js`, `src/` and
+`icons/` — leave out `node_modules/`, `test/`, `scripts/`, `docs/` and `.claude/`, none of which the
+extension needs at runtime.
+
 ## Your data
 
 Everything stays on your machine, in the browser's own extension storage. Nothing is sent

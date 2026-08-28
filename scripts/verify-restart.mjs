@@ -6,10 +6,10 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { findBrowser } from './lib/find-browser.mjs';
 
 const EXT = process.argv[2] ?? process.cwd();
-const CHROME =
-  process.env.MARGIN_BROWSER ?? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const CHROME = findBrowser();
 const PORT = 9355;
 const PROFILE = join(tmpdir(), 'margin-restart-profile');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

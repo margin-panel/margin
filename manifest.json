@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "description": "Your to-do list, kept in the margin of the web. A permanent task column that stays put while you browse.",
   "permissions": ["sidePanel", "storage", "tabs"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; base-uri 'none'"
+  },
   "background": {
     "service_worker": "background.js",
     "type": "module"
