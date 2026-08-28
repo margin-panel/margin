@@ -1,0 +1,56 @@
+# Browser verification — the gotchas that cost hours
+
+**Load when:** running or changing anything under [scripts/](../../scripts/), debugging why the
+extension won't load, or verifying a UI change in a real browser.
+
+jsdom cannot tell you whether Chrome will load your manifest. Three scripts drive a real browser
+over raw CDP (Node's built-in `WebSocket` — zero dependencies):
+
+| Script | Proves |
+|---|---|
+| `npm run verify:browser` | Panel renders from native ES modules, both colour palettes, storage round-trip, reload survival, page capture, clean console |
+| `npm run verify:panel` | The **real toolbar button** opens the docked side panel, and it stays open across a tab switch and a navigation |
+| `npm run verify:restart` | Tasks survive quitting and reopening the browser (two separate processes, one profile) |
+
+`MARGIN_BROWSER=<path>` targets Edge. `MARGIN_HEADED=1` shows the window (`verify:panel` is always
+headed — a side panel is UI).
+
+## Chrome behaviours you must work around
+
+These are current as of Chrome/Edge 151 and each one produced a confusing failure before being
+root-caused.
+
+- **`--load-extension` has been ignored since Chrome 137.** Use the CDP command
+  `Extensions.loadUnpacked` instead. It returns the extension id directly.
+- **`--disable-extensions-except` BLOCKS a CDP-loaded extension.** Symptom: everything looks like it
+  loaded, then every extension URL fails with `ERR_BLOCKED_BY_CLIENT`. Do not pass this flag at all.
+- **A fresh profile has Developer mode OFF,** and unpacked extensions need it. Seed
+  `<profile>/Default/Preferences` with `{"extensions":{"ui":{"developer_mode":true}}}` before launch.
+- **A tab may not NAVIGATE to an extension page.** `Page.navigate` to `chrome-extension://…` lands on
+  `chrome-error://chromewebdata/`. Create the target *at* that URL instead
+  (`Target.createTarget({ url })`). **Do NOT "fix" this by adding `web_accessible_resources`** — that
+  weakens the real extension to suit the test.
+- **The MV3 service worker is lazy.** Right after install it may not appear in `/json/list` at all,
+  so don't discover the extension id by scanning targets — use the id `loadUnpacked` returned. When
+  you *do* scan, match on `…/background.js`; Chrome ships component extensions of its own whose
+  targets appear first.
+- **CDP's `Runtime.evaluate({ userGesture: true })` does NOT satisfy `chrome.sidePanel.open()`.** That
+  flag is for page-level gestures like autoplay. The extension API wants a genuine one — which is why
+  `verify:panel` pins the extension (`extensions.pinned_extensions` in Preferences), finds the real
+  toolbar button through Windows UI Automation, and clicks it with a real `mouse_event`.
+- **Chrome's toolbar buttons expose no Invoke pattern.** UI Automation can *find* the button but
+  `GetCurrentPattern(InvokePattern)` throws `Unsupported Pattern`. Read `BoundingRectangle`, focus the
+  window, and click the centre point.
+
+## Never assert a palette without pinning the colour scheme
+
+Headless Chrome defaults to **dark**. An assertion that hardcodes the light palette will fail and
+look like a styling bug. Set `Emulation.setEmulatedMedia` with `prefers-color-scheme` explicitly,
+then assert — `verify:browser` checks both.
+
+## The verifier duplicates the storage key on purpose
+
+`'margin.tasks'` is defined in both [storage.js](../../src/storage.js) and
+[verify-in-browser.mjs](../../scripts/verify-in-browser.mjs). Do **not** "fix" this by importing the
+constant: a checker that imports the value it is checking can no longer notice that value silently
+changing. The duplication is the test.
