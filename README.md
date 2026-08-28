@@ -80,6 +80,7 @@ scripts that drive a real browser:
 ```bash
 npm run verify:browser    # loads it, checks rendering, storage, capture, both colour schemes
 npm run verify:panel      # clicks the real toolbar button, confirms the panel opens and stays open
+npm run verify:shortcut   # sends a real Ctrl+Shift+Y, confirms it opens and closes the panel
 npm run verify:restart    # confirms tasks survive quitting and reopening the browser
 ```
 

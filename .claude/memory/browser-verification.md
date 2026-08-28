@@ -10,6 +10,7 @@ over raw CDP (Node's built-in `WebSocket` — zero dependencies):
 |---|---|
 | `npm run verify:browser` | Panel renders from native ES modules, both colour palettes, storage round-trip, reload survival, page capture, clean console |
 | `npm run verify:panel` | The **real toolbar button** opens the docked side panel, and it stays open across a tab switch and a navigation |
+| `npm run verify:shortcut` | A **real `Ctrl+Shift+Y` keystroke** opens the panel, and pressing it again closes it |
 | `npm run verify:restart` | Tasks survive quitting and reopening the browser (two separate processes, one profile) |
 
 `MARGIN_BROWSER=<path>` targets Edge. `MARGIN_HEADED=1` shows the window (`verify:panel` is always
@@ -41,6 +42,14 @@ root-caused.
 - **Chrome's toolbar buttons expose no Invoke pattern.** UI Automation can *find* the button but
   `GetCurrentPattern(InvokePattern)` throws `Unsupported Pattern`. Read `BoundingRectangle`, focus the
   window, and click the centre point.
+- **Windows refuses `SetForegroundWindow` from a background process — and fails SILENTLY.** The click
+  or keystroke then lands on whatever window is actually on top, so the extension never sees it. Take
+  focus via `AttachThreadInput` + `BringWindowToTop`, then **verify** with `GetForegroundWindow()`
+  before sending any input. Both `verify:panel` and `verify:shortcut` do this; skipping the
+  verification is what made them flaky.
+- **A manifest `commands` entry proves nothing on its own.** It is a declaration; only a real
+  keystroke shows the binding works. `verify:shortcut` sends `Ctrl+Shift+Y` through `keybd_event` and
+  confirms the panel opens — then that a second press closes it.
 
 ## Never assert a palette without pinning the colour scheme
 

@@ -11,6 +11,7 @@
     "icons": "node scripts/make-icons.mjs",
     "verify:browser": "node scripts/verify-in-browser.mjs",
     "verify:panel": "node scripts/verify-side-panel.mjs",
+    "verify:shortcut": "node scripts/verify-shortcut.mjs",
     "verify:restart": "node scripts/verify-restart.mjs"
   },
   "devDependencies": {
