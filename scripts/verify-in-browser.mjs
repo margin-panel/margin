@@ -146,9 +146,7 @@ await browser.send('Emulation.setDeviceMetricsOverride',
 const { targetId: pageTargetId } = await browser.send('Target.createTarget', {
   url: 'https://example.com/',
 });
-await sleep(1200);
 await browser.send('Target.activateTarget', { targetId: pageTargetId });
-await sleep(400);
 
 const evaluate = async (expression) => {
   const { result, exceptionDetails } = await browser.send(
@@ -252,9 +250,14 @@ record(
   JSON.stringify(panelOptions),
 );
 
-const activeTab = await evaluate(`
+// Poll rather than sleep. Until that tab has committed a navigation Chrome
+// reports it with no url and no title, which is indistinguishable from a
+// genuinely failed lookup — waiting on the real condition is what makes this
+// check deterministic instead of network-speed dependent.
+const activeTab = await waitFor(`
   chrome.tabs.query({ active: true, lastFocusedWindow: true })
-    .then(([tab]) => tab ? { title: tab.title, url: tab.url } : null)
+    .then(([tab]) =>
+      tab && /^https?:/.test(tab.url ?? '') ? { title: tab.title, url: tab.url } : null)
 `);
 record(
   'Active-tab lookup resolves the BROWSING tab, not the panel (assumption A4)',

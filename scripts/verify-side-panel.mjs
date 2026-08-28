@@ -151,13 +151,38 @@ using System.Runtime.InteropServices;
 public class Win32Click {
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, int e);
-  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
-  public static void Click(int x, int y, IntPtr hwnd) {
-    if (hwnd != IntPtr.Zero) { SetForegroundWindow(hwnd); System.Threading.Thread.Sleep(400); }
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);
+  [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr h);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+
+  // Windows refuses SetForegroundWindow from a process that does not already
+  // own the foreground. Without attaching to the target's input queue first,
+  // the call fails silently and the click lands on whatever window IS on top.
+  public static bool Focus(IntPtr hwnd) {
+    if (hwnd == IntPtr.Zero) return false;
+    ShowWindow(hwnd, 9); // SW_RESTORE
+    uint target = GetWindowThreadProcessId(hwnd, IntPtr.Zero);
+    uint self = GetCurrentThreadId();
+    AttachThreadInput(self, target, true);
+    BringWindowToTop(hwnd);
+    SetForegroundWindow(hwnd);
+    AttachThreadInput(self, target, false);
+    for (int i = 0; i < 25; i++) {
+      if (GetForegroundWindow() == hwnd) return true;
+      System.Threading.Thread.Sleep(100);
+    }
+    return false;
+  }
+
+  public static void Click(int x, int y) {
     SetCursorPos(x, y);
-    System.Threading.Thread.Sleep(200);
+    System.Threading.Thread.Sleep(220);
     mouse_event(0x0002, 0, 0, 0, 0);
-    System.Threading.Thread.Sleep(80);
+    System.Threading.Thread.Sleep(90);
     mouse_event(0x0004, 0, 0, 0, 0);
   }
 }
@@ -180,7 +205,11 @@ while ((Get-Date) -lt $deadline) {
           $top = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($top)
         }
         $hwnd = if ($top -ne $null) { [IntPtr]$top.Current.NativeWindowHandle } else { [IntPtr]::Zero }
-        [Win32Click]::Click($x, $y, $hwnd)
+        if (-not [Win32Click]::Focus($hwnd)) {
+          Write-Output "NO_FOCUS: could not bring the browser window to the front"
+          exit 2
+        }
+        [Win32Click]::Click($x, $y)
         Write-Output ("CLICKED: " + $b.Current.Name + " at " + $x + "," + $y)
         exit 0
       }
@@ -192,25 +221,41 @@ Write-Output "NOT_FOUND"
 exit 1
 `;
 
-await sleep(2500); // let the toolbar paint
-let clickResult = 'NOT_RUN';
-try {
-  clickResult = execFileSync('powershell.exe',
-    ['-NoProfile', '-NonInteractive', '-Command', CLICK],
-    { encoding: 'utf8', timeout: 60000 }).trim();
-} catch (error) {
-  clickResult = `FAILED: ${String(error.stdout ?? error.message).trim().slice(0, 160)}`;
-}
-record('Found and clicked the real toolbar button', clickResult.startsWith('CLICKED'), clickResult);
+const clickToolbarButton = () => {
+  try {
+    return execFileSync('powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-Command', CLICK],
+      { encoding: 'utf8', timeout: 90000 }).trim();
+  } catch (error) {
+    return `FAILED: ${String(error.stdout ?? error.message).trim().slice(0, 160)}`;
+  }
+};
 
 /* ---------------- did the docked side panel actually open? -------------- */
 
 const panelUrl = `chrome-extension://${id}/src/sidepanel.html`;
+await sleep(2500); // let the toolbar paint
+
+// Driving the real desktop is inherently racy — another window can steal focus
+// between locating the button and pressing it. Focus is now verified before
+// each click, and the attempt is repeated a bounded number of times so a single
+// stolen focus does not read as "the panel never opens".
+let clickResult = 'NOT_RUN';
 let opened = null;
-for (let i = 0; i < 25 && !opened; i += 1) {
-  await sleep(400);
-  opened = (await targets()).find((t) => t.url === panelUrl);
+for (let attempt = 1; attempt <= 3 && !opened; attempt += 1) {
+  clickResult = clickToolbarButton();
+  if (!clickResult.startsWith('CLICKED')) {
+    await sleep(1200);
+    continue;
+  }
+  for (let i = 0; i < 20 && !opened; i += 1) {
+    await sleep(400);
+    opened = (await targets()).find((t) => t.url === panelUrl);
+  }
+  if (!opened) console.log(`      attempt ${attempt}: clicked but no panel yet, retrying`);
 }
+
+record('Found and clicked the real toolbar button', clickResult.startsWith('CLICKED'), clickResult);
 record(
   'The docked side panel opened',
   Boolean(opened),
