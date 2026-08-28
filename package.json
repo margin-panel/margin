@@ -1,0 +1,20 @@
+{
+  "name": "margin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Your to-do list, kept in the margin of the web — a permanent task column in the browser side panel.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke": "vitest run test/smoke.test.js",
+    "icons": "node scripts/make-icons.mjs",
+    "verify:browser": "node scripts/verify-in-browser.mjs",
+    "verify:panel": "node scripts/verify-side-panel.mjs",
+    "verify:restart": "node scripts/verify-restart.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "vitest": "^3.2.4"
+  }
+}

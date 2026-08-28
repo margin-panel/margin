@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Margin",
+  "version": "1.0.0",
+  "description": "Your to-do list, kept in the margin of the web. A permanent task column that stays put while you browse.",
+  "permissions": ["sidePanel", "storage", "tabs"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "src/sidepanel.html"
+  },
+  "action": {
+    "default_title": "Margin — to-do column (Ctrl+Shift+Y)",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Open or close the Margin to-do column"
+    }
+  }
+}

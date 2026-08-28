@@ -1,0 +1,347 @@
+/*
+ * Margin — Clay direction.
+ *
+ * Warm cream paper, a slab-ish serif wordmark, burnt umber as the single
+ * accent, and a ruled margin line down the task list that gives the thing its
+ * name. Warm neutrals throughout — never grey.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --paper: #f6f1e7;
+  --surface: #fffdf8;
+  --surface-sunk: #f0e9dc;
+  --ink: #2b2320;
+  --ink-soft: #6f6055;
+  --ink-faint: #9c8b7d;
+  --rule: #e3d8c6;
+  --rule-margin: #d9b9a2;
+  --accent: #9a4f26;
+  --accent-hover: #83411e;
+  --accent-tint: #f3e3d7;
+
+  --radius: 10px;
+  --radius-sm: 7px;
+
+  --lift: 0 1px 1px rgb(59 40 26 / 6%), 0 2px 6px rgb(59 40 26 / 5%);
+  --lift-high: 0 2px 4px rgb(59 40 26 / 10%), 0 10px 22px rgb(59 40 26 / 12%);
+
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-body: ui-sans-serif, -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #16110e;
+    --surface: #211a15;
+    --surface-sunk: #1a1410;
+    --ink: #f2e9dc;
+    --ink-soft: #b3a190;
+    --ink-faint: #8a7867;
+    --rule: #362b23;
+    --rule-margin: #6b4630;
+    --accent: #dd8a52;
+    --accent-hover: #eb9a63;
+    --accent-tint: #33231a;
+
+    --lift: 0 1px 1px rgb(0 0 0 / 30%), 0 2px 6px rgb(0 0 0 / 24%);
+    --lift-high: 0 2px 4px rgb(0 0 0 / 36%), 0 10px 22px rgb(0 0 0 / 40%);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  height: 100%;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 260px;
+}
+
+/* ---------------------------------------------------------------- masthead */
+
+.panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 16px 10px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.panel__brand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.panel__count {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- composer */
+
+.composer {
+  display: flex;
+  gap: 8px;
+  padding: 14px 16px 8px;
+}
+
+.composer__input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--lift);
+  color: var(--ink);
+  font: inherit;
+}
+
+.composer__input::placeholder {
+  color: var(--ink-faint);
+}
+
+.composer__input:focus-visible,
+.composer__submit:focus-visible,
+.capture:focus-visible,
+.clear:focus-visible,
+.task:focus-visible,
+.task__delete:focus-visible,
+.task__text:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.composer__submit {
+  flex: none;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  box-shadow: var(--lift);
+  color: #fffaf4;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.composer__submit:hover {
+  background: var(--accent-hover);
+}
+
+.capture {
+  margin: 0 16px 12px;
+  padding: 7px 11px;
+  border: 1px dashed var(--rule-margin);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.capture::before {
+  content: "＋";
+  margin-right: 6px;
+  color: var(--accent);
+}
+
+.capture:hover {
+  border-style: solid;
+  background: var(--accent-tint);
+  color: var(--ink);
+}
+
+.error {
+  margin: 0 16px 10px;
+  padding: 8px 11px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--accent-tint);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+/* ------------------------------------------------------------------- tasks */
+
+.tasks {
+  flex: 1;
+  margin: 0;
+  padding: 2px 0 12px;
+  overflow-y: auto;
+  list-style: none;
+  /* The margin rule the extension is named after. */
+  background-image: linear-gradient(
+    to right,
+    transparent 0 36px,
+    var(--rule-margin) 36px 37px,
+    transparent 37px
+  );
+}
+
+.task {
+  display: grid;
+  grid-template-columns: 18px 1fr 24px;
+  gap: 12px;
+  align-items: start;
+  padding: 9px 14px 9px 12px;
+  border-radius: var(--radius-sm);
+  cursor: grab;
+}
+
+.task:hover {
+  background: var(--surface);
+  box-shadow: var(--lift);
+}
+
+.task--dragging {
+  background: var(--surface);
+  box-shadow: var(--lift-high);
+  cursor: grabbing;
+  opacity: 0.9;
+}
+
+.task__check {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.task__text {
+  min-width: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+a.task__text {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-margin);
+  text-underline-offset: 2px;
+}
+
+a.task__text:hover {
+  text-decoration-color: var(--accent);
+}
+
+.task--done .task__text {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+  text-decoration-color: var(--rule-margin);
+}
+
+.task__delete {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 17px;
+  line-height: 1;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 120ms ease;
+}
+
+.task:hover .task__delete,
+.task:focus-within .task__delete,
+.task__delete:focus-visible {
+  opacity: 1;
+}
+
+.task__delete:hover {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.empty {
+  margin: 18px 20px;
+  color: var(--ink-faint);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------------ footer */
+
+.panel__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 16px 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.clear {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: var(--surface-sunk);
+  color: var(--accent);
+}
+
+.hint {
+  margin: 0 0 0 auto;
+  color: var(--ink-faint);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
