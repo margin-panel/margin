@@ -2,6 +2,7 @@
   "name": "margin",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Your to-do list, kept in the margin of the web — a permanent task column in the browser side panel.",
   "scripts": {

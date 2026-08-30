@@ -110,3 +110,13 @@ MARGIN_BROWSER="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" np
 | [scripts/](scripts/) | Icon generation and the real-browser verification harness |
 
 Deeper notes for anyone (or anything) working on the code live in [CLAUDE.md](CLAUDE.md).
+
+## Credits
+
+Margin was built with [Omniscio](https://omniscio.com).
+
+The idea came from someone on r/productivity asking for a to-do column that stays in the browser.
+
+## Licence
+
+[MIT](LICENSE) — do what you like with it.
