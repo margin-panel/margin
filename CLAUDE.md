@@ -56,8 +56,6 @@ looking at, and it lands inside an extension origin holding `tabs` and `storage`
 
 ## Working on this project
 
-- **Run commands from `margin/`**, not the repo root — this is a subdirectory project in a
-  multi-project repo.
 - **ALWAYS verify in a real browser before claiming a UI change works.** jsdom cannot tell you
   whether Chrome will load the manifest. `npm run verify:browser` — and if you touched the panel
   opening path, `npm run verify:panel`.

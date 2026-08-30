@@ -5,7 +5,6 @@ bundler, no runtime dependencies, no backend.
 
 ## Quick rules (the most-violated)
 
-- **Run commands from `margin/`**, not the repo root — this is one project inside a multi-project repo.
 - **Never render task data as HTML.** A captured page title is written by whatever site the user was
   on. `textContent` only.
 - **Never put `chrome.*` in `store.js`, `view.js` or `storage.js`.** `sidepanel.js` is the only
